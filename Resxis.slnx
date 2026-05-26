@@ -3,4 +3,7 @@
     <Project Path="src/Resxis.SourceGenerator/Resxis.SourceGenerator.csproj" />
     <Project Path="src/Resxis/Resxis.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Resxis.Tests/Resxis.Tests.csproj" />
+  </Folder>
 </Solution>
