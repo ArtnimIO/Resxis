@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Resxis.Sample</RootNamespace>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="..\..\src\Resxis\build\Resxis.props" />
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Resxis\Resxis.csproj" />
+    <ProjectReference Include="..\..\src\Resxis.SourceGenerator\Resxis.SourceGenerator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="App.resx"    Namespace="Resxis.Sample" ClassName="Strings" Visibility="public" />
+    <AdditionalFiles Include="App.de.resx" />
+  </ItemGroup>
+</Project>
