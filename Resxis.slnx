@@ -1,2 +1,6 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Resxis.SourceGenerator/Resxis.SourceGenerator.csproj" />
+    <Project Path="src/Resxis/Resxis.csproj" />
+  </Folder>
 </Solution>
