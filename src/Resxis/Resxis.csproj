@@ -3,8 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <PackageId>Resxis</PackageId>
-    <DevelopmentDependency>true</DevelopmentDependency>
-    <!-- Suppress the "analyzer assembly referenced but no analyzers" pack warning -->
+<!-- Suppress the "analyzer assembly referenced but no analyzers" pack warning -->
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
 

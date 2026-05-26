@@ -1,3 +1,12 @@
 <Project>
-  <!-- Reserved for future build-time behavior; present so PackagePath "build" has both files. -->
+  <!--
+    The .NET SDK's default glob embeds every *.resx as an EmbeddedResource, which would
+    produce satellite assemblies alongside Resxis's baked tables. Any .resx the consumer
+    declares as <AdditionalFiles> is Resxis-managed, so remove those from EmbeddedResource.
+    This runs at evaluation time (targets are imported after the SDK default-items glob).
+  -->
+  <ItemGroup>
+    <_ResxisManagedResx Include="@(AdditionalFiles)" Condition="'%(Extension)' == '.resx'" />
+    <EmbeddedResource Remove="@(_ResxisManagedResx)" />
+  </ItemGroup>
 </Project>
