@@ -15,14 +15,16 @@ internal sealed record ResxFile(
   string? Namespace,
   string? Visibility,
   ImmutableArray<ResxEntry> Entries,
-  ImmutableArray<string> NonStringKeys)
+  ImmutableArray<string> NonStringKeys,
+  bool GenerateValueProperties)
 {
   public bool Equals(ResxFile? other)
   {
     if (other is null) return false;
     return Path == other.Path && BasePath == other.BasePath && Culture == other.Culture
       && ClassName == other.ClassName && Namespace == other.Namespace && Visibility == other.Visibility
-      && Entries.SequenceEqual(other.Entries) && NonStringKeys.SequenceEqual(other.NonStringKeys);
+      && Entries.SequenceEqual(other.Entries) && NonStringKeys.SequenceEqual(other.NonStringKeys)
+      && GenerateValueProperties == other.GenerateValueProperties;
   }
 
   public override int GetHashCode()
@@ -37,6 +39,7 @@ internal sealed record ResxFile(
       hash = hash * 397 ^ (Visibility?.GetHashCode() ?? 0);
       foreach (var e in Entries) { hash = hash * 397 ^ e.Key.GetHashCode(); hash = hash * 397 ^ e.Value.GetHashCode(); }
       foreach (var k in NonStringKeys) hash = hash * 397 ^ k.GetHashCode();
+      hash = hash * 397 ^ GenerateValueProperties.GetHashCode();
       return hash;
     }
   }

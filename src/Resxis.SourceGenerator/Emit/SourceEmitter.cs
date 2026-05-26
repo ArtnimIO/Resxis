@@ -35,6 +35,23 @@ internal static class SourceEmitter
     }
     sb.Append("    }\n");
 
+    // Optional value properties (opt-in via GenerateValueProperties metadata).
+    if (group.GenerateValueProperties)
+    {
+      sb.Append("    private static string GetResxisValue(string key)\n    {\n");
+      sb.Append("      __resxisSet.TryGetString(key, global::System.Globalization.CultureInfo.CurrentUICulture, out var value);\n");
+      sb.Append("      return value ?? key;\n");
+      sb.Append("    }\n");
+
+      var usedProps = new HashSet<string>();
+      foreach (var key in keys)
+      {
+        var ident = Dedupe(usedProps, IdentifierSanitizer.Sanitize(key));
+        sb.Append("    public static string ").Append(ident)
+          .Append(" => GetResxisValue(").Append(Literal(key)).Append(");\n");
+      }
+    }
+
     // Baked set.
     sb.Append("    private static readonly global::Resxis.ResxisResourceSet __resxisSet = BuildSet();\n");
     sb.Append("    static global::Resxis.ResxisResourceSet global::Resxis.IResxisResource.ResxisResourceSet => __resxisSet;\n\n");

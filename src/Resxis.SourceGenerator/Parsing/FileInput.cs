@@ -9,4 +9,5 @@ internal sealed record FileInput(
   string Content,
   string? ClassName,
   string? Namespace,
-  string? Visibility);
+  string? Visibility,
+  bool GenerateValueProperties);

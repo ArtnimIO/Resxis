@@ -11,4 +11,5 @@ internal sealed record ResxGroup(
   string Namespace,
   string ClassName,
   string Visibility,
-  ImmutableArray<ResxCulture> Cultures);
+  ImmutableArray<ResxCulture> Cultures,
+  bool GenerateValueProperties = false);

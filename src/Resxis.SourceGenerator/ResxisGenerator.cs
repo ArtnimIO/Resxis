@@ -27,7 +27,8 @@ public sealed class ResxisGenerator : IIncrementalGenerator
         string? Meta(string name) =>
           opts.TryGetValue($"build_metadata.AdditionalFiles.{name}", out var v) && v.Length > 0 ? v : null;
         var content = pair.Left.GetText(ct)?.ToString() ?? "";
-        return new FileInput(pair.Left.Path, content, Meta("ClassName"), Meta("Namespace"), Meta("Visibility"));
+        var genProps = string.Equals(Meta("GenerateValueProperties"), "true", System.StringComparison.OrdinalIgnoreCase);
+        return new FileInput(pair.Left.Path, content, Meta("ClassName"), Meta("Namespace"), Meta("Visibility"), genProps);
       });
 
     // Second projection: the expensive parse, now cached because FileInput is value-equatable.
@@ -54,7 +55,8 @@ public sealed class ResxisGenerator : IIncrementalGenerator
       Namespace: input.Namespace,
       Visibility: input.Visibility,
       Entries: parsed.Entries,
-      NonStringKeys: parsed.NonStringKeys);
+      NonStringKeys: parsed.NonStringKeys,
+      GenerateValueProperties: input.GenerateValueProperties);
   }
 
   private static void Generate(SourceProductionContext spc, ImmutableArray<ResxFile> files, string rootNamespace)
@@ -110,7 +112,8 @@ public sealed class ResxisGenerator : IIncrementalGenerator
         cultures.Add(new ResxCulture(cultureGrp.Key, entries.ToImmutable()));
       }
 
-      var group = new ResxGroup(ns, className, visibility, cultures.ToImmutable());
+      var genProps = grp.FirstOrDefault(f => f.Culture.Length == 0)?.GenerateValueProperties ?? false;
+      var group = new ResxGroup(ns, className, visibility, cultures.ToImmutable(), genProps);
       spc.AddSource($"{ns}.{className}.g.cs", SourceEmitter.Emit(group));
       markers.Add((ns, className));
     }

@@ -69,6 +69,23 @@ public class DiagnosticTests
   }
 
   [Fact]
+  public void Generator_ShouldEmitValueProperties_WhenMetadataEnabled()
+  {
+    var meta = new Dictionary<string, IReadOnlyDictionary<string, string>>
+    {
+      ["Resources.resx"] = new Dictionary<string, string>
+      { ["ClassName"] = "Resources", ["Namespace"] = "Demo.Loc", ["Visibility"] = "public", ["GenerateValueProperties"] = "true" },
+    };
+    var result = GeneratorTestHelper.Run(
+      files: new Dictionary<string, string> { ["Resources.resx"] = "<root><data name=\"A\"><value>1</value></data></root>" },
+      perFileMetadata: meta);
+
+    result.Diagnostics.Where(d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error).Should().BeEmpty();
+    result.GeneratedSources.Single(s => s.Contains("partial class Resources"))
+      .Should().Contain("public static string A => GetResxisValue(\"A\");");
+  }
+
+  [Fact]
   public void Generator_ShouldMergeMultipleFiles_IntoOneClass()
   {
     var files = new Dictionary<string, string>

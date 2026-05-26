@@ -54,6 +54,21 @@ public class SourceEmitterTests
   }
 
   [Fact]
+  public void Emit_ShouldGenerateValueProperties_WhenEnabled()
+  {
+    var src = SourceEmitter.Emit(Group() with { GenerateValueProperties = true });
+    src.Should().Contain("private static string GetResxisValue(");
+    src.Should().Contain("public static string HELLO => GetResxisValue(\"HELLO\");");
+    src.Should().Contain("public static string GREET => GetResxisValue(\"GREET\");");
+  }
+
+  [Fact]
+  public void Emit_ShouldNotGenerateValueProperties_WhenDisabled()
+  {
+    SourceEmitter.Emit(Group()).Should().NotContain("GetResxisValue");
+  }
+
+  [Fact]
   public void EmitRegistration_ShouldRegisterClosedLocalizerPerMarker()
   {
     var reg = SourceEmitter.EmitRegistration(
