@@ -3,10 +3,12 @@
     The .NET SDK's default glob embeds every *.resx as an EmbeddedResource, which would
     produce satellite assemblies alongside Resxis's baked tables. Any .resx the consumer
     declares as <AdditionalFiles> is Resxis-managed, so remove those from EmbeddedResource.
-    This runs at evaluation time (targets are imported after the SDK default-items glob).
+    This runs inside a target so that %(AdditionalFiles.Extension) batching is valid MSBuild.
   -->
-  <ItemGroup>
-    <_ResxisManagedResx Include="@(AdditionalFiles)" Condition="'%(Extension)' == '.resx'" />
-    <EmbeddedResource Remove="@(_ResxisManagedResx)" />
-  </ItemGroup>
+  <Target Name="_ResxisRemoveManagedResx" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <_ResxisManagedResx Include="@(AdditionalFiles)" Condition="'%(AdditionalFiles.Extension)' == '.resx'" />
+      <EmbeddedResource Remove="@(_ResxisManagedResx)" />
+    </ItemGroup>
+  </Target>
 </Project>

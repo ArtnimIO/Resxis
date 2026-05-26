@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <Import Project="..\..\src\Resxis\build\Resxis.props" />
+  <Import Project="..\..\src\Resxis\build\Resxis.targets" />
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
