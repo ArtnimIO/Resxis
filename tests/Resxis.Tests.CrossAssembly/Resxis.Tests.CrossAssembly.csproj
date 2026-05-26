@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>CrossAsm.Loc</RootNamespace>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <Import Project="..\..\src\Resxis\build\Resxis.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Resxis\Resxis.csproj" />
+    <ProjectReference Include="..\..\src\Resxis.SourceGenerator\Resxis.SourceGenerator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="Strings.resx"    Namespace="CrossAsm.Loc" ClassName="Resources" Visibility="public" />
+    <AdditionalFiles Include="Strings.de.resx" />
+    <AdditionalFiles Include="Extra.resx"      Namespace="CrossAsm.Loc" ClassName="Resources" Visibility="public" />
+    <AdditionalFiles Include="Extra.de.resx" />
+  </ItemGroup>
+</Project>

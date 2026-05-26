@@ -4,6 +4,7 @@
     <Project Path="src/Resxis/Resxis.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Resxis.Tests.CrossAssembly/Resxis.Tests.CrossAssembly.csproj" />
     <Project Path="tests/Resxis.Tests/Resxis.Tests.csproj" />
   </Folder>
 </Solution>
