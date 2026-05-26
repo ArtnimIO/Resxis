@@ -11,6 +11,8 @@ public class IdentifierSanitizerTests
   [InlineData("Save.Button", "Save_Button")]
   [InlineData("123abc", "_123abc")]
   [InlineData("with space", "with_space")]
+  [InlineData("class", "@class")]
+  [InlineData("value", "value")] // contextual keyword — stays as-is
   public void Sanitize_ShouldProduceValidIdentifier(string key, string expected)
     => IdentifierSanitizer.Sanitize(key).Should().Be(expected);
 }

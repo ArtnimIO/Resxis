@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 using System.IO;
 
@@ -30,22 +29,26 @@ internal static class CultureSuffix
   private static string Combine(string dir, string file)
     => string.IsNullOrEmpty(dir) ? file : dir + "/" + file;
 
-  private static bool IsCulture(string candidate)
-  {
-    if (string.IsNullOrEmpty(candidate))
-      return false;
+  private static readonly System.Lazy<System.Collections.Generic.HashSet<string>> KnownCultures =
+    new System.Lazy<System.Collections.Generic.HashSet<string>>(BuildKnownCultures);
 
+  private static System.Collections.Generic.HashSet<string> BuildKnownCultures()
+  {
+    var set = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
     try
     {
-      // On macOS/.NET, GetCultureInfo never throws for arbitrary strings — it returns
-      // a "custom unspecified" culture with LCID 4096.  Real BCP-47 cultures have a
-      // specific LCID assigned by the platform, so LCID != 4096 is the reliable gate.
-      CultureInfo ci = CultureInfo.GetCultureInfo(candidate);
-      return ci.LCID != 4096 && !ci.Equals(CultureInfo.InvariantCulture);
+      foreach (var c in CultureInfo.GetCultures(CultureTypes.AllCultures))
+        if (!string.IsNullOrEmpty(c.Name))
+          set.Add(c.Name);
     }
-    catch (CultureNotFoundException)
+    catch
     {
-      return false;
+      // Globalization-invariant mode: GetCultures may throw. Fall back to an empty set
+      // (every candidate treated as non-culture / neutral).
     }
+    return set;
   }
+
+  private static bool IsCulture(string candidate)
+    => !string.IsNullOrEmpty(candidate) && KnownCultures.Value.Contains(candidate);
 }

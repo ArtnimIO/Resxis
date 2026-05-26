@@ -18,4 +18,13 @@ public class CultureSuffixTests
     baseName.Should().Be(expectedBase);
     culture.Should().Be(expectedCulture);
   }
+
+  [Fact]
+  public void Parse_ShouldTreatCldrOnlyCultureAsCulture_NotNeutral()
+  {
+    // az-Cyrl is a real CLDR culture whose legacy LCID is 4096; it must NOT be mistaken for part of the base name.
+    var (baseName, culture) = CultureSuffix.Parse("Resources.az-Cyrl.resx");
+    baseName.Should().Be("Resources");
+    culture.Should().Be("az-Cyrl");
+  }
 }

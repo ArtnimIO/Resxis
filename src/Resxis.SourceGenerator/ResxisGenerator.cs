@@ -16,13 +16,22 @@ public sealed class ResxisGenerator : IIncrementalGenerator
   /// <inheritdoc/>
   public void Initialize(IncrementalGeneratorInitializationContext context)
   {
-    // Per-file parsed model (value-equatable -> cached).
-    var files = context.AdditionalTextsProvider
-      .Where(f => f.Path.EndsWith(".resx", System.StringComparison.OrdinalIgnoreCase))
+    // First projection: read content + metadata into an equatable value, discarding the
+    // (non-equatable) options provider so the expensive parse below is cached on content/metadata.
+    var inputs = context.AdditionalTextsProvider
+      .Where(static f => f.Path.EndsWith(".resx", System.StringComparison.OrdinalIgnoreCase))
       .Combine(context.AnalyzerConfigOptionsProvider)
-      .Select(static (pair, ct) => ParseFile(pair.Left, pair.Right, ct))
-      .Where(static f => f is not null)
-      .Select(static (f, _) => f!);
+      .Select(static (pair, ct) =>
+      {
+        var opts = pair.Right.GetOptions(pair.Left);
+        string? Meta(string name) =>
+          opts.TryGetValue($"build_metadata.AdditionalFiles.{name}", out var v) && v.Length > 0 ? v : null;
+        var content = pair.Left.GetText(ct)?.ToString() ?? "";
+        return new FileInput(pair.Left.Path, content, Meta("ClassName"), Meta("Namespace"), Meta("Visibility"));
+      });
+
+    // Second projection: the expensive parse, now cached because FileInput is value-equatable.
+    var files = inputs.Select(static (input, ct) => ParseFile(input, ct));
 
     var rootNamespace = context.AnalyzerConfigOptionsProvider.Select(static (opts, _) =>
       opts.GlobalOptions.TryGetValue("build_property.RootNamespace", out var rn) ? rn : "");
@@ -32,22 +41,18 @@ public sealed class ResxisGenerator : IIncrementalGenerator
     context.RegisterSourceOutput(collected, static (spc, data) => Generate(spc, data.Left, data.Right));
   }
 
-  private static ResxFile? ParseFile(AdditionalText text, Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptionsProvider provider, System.Threading.CancellationToken ct)
+  private static ResxFile ParseFile(FileInput input, System.Threading.CancellationToken ct)
   {
-    var content = text.GetText(ct)?.ToString() ?? "";
-    var parsed = ResxParser.Parse(content);
-    var (basePath, culture) = CultureSuffix.Parse(text.Path);
-
-    var opts = provider.GetOptions(text);
-    string? Meta(string name) => opts.TryGetValue($"build_metadata.AdditionalFiles.{name}", out var v) && v.Length > 0 ? v : null;
+    var parsed = ResxParser.Parse(input.Content);
+    var (basePath, culture) = CultureSuffix.Parse(input.Path);
 
     return new ResxFile(
-      Path: text.Path,
+      Path: input.Path,
       BasePath: basePath,
       Culture: culture,
-      ClassName: Meta("ClassName"),
-      Namespace: Meta("Namespace"),
-      Visibility: Meta("Visibility"),
+      ClassName: input.ClassName,
+      Namespace: input.Namespace,
+      Visibility: input.Visibility,
       Entries: parsed.Entries,
       NonStringKeys: parsed.NonStringKeys);
   }
@@ -97,7 +102,7 @@ public sealed class ResxisGenerator : IIncrementalGenerator
             if (!seen.Add(e.Key))
             {
               spc.ReportDiagnostic(Diagnostic.Create(           // RESXIS001
-                ResxisDiagnostics.DuplicateKey, Location.None, e.Key, cultureGrp.Key, $"{ns}.{className}"));
+                ResxisDiagnostics.DuplicateKey, Location.None, e.Key, cultureGrp.Key, $"{ns}.{className}", file.Path));
               continue;
             }
             entries.Add(e);

@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Resxis.SourceGenerator.Emit;
 
@@ -16,6 +17,9 @@ internal static class IdentifierSanitizer
     if (!(char.IsLetter(sb[0]) || sb[0] == '_'))
       sb.Insert(0, '_');
 
-    return sb.ToString();
+    var ident = sb.ToString();
+
+    // Escape C# reserved keywords (contextual keywords like "value"/"var" are valid identifiers).
+    return SyntaxFacts.GetKeywordKind(ident) != SyntaxKind.None ? "@" + ident : ident;
   }
 }

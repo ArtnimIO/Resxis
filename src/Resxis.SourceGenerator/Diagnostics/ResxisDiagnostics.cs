@@ -7,7 +7,7 @@ internal static class ResxisDiagnostics
   public static readonly DiagnosticDescriptor DuplicateKey = new(
     id: "RESXIS001",
     title: "Duplicate resource key",
-    messageFormat: "Key '{0}' is defined more than once for culture '{1}' in group '{2}'",
+    messageFormat: "Key '{0}' is defined more than once for culture '{1}' in group '{2}' (file '{3}')",
     category: "Resxis",
     DiagnosticSeverity.Error,
     isEnabledByDefault: true);
