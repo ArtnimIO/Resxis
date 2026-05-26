@@ -25,5 +25,6 @@
           Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     <None Include="build\Resxis.props" Pack="true" PackagePath="build" Visible="false" />
     <None Include="build\Resxis.targets" Pack="true" PackagePath="build" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="README.md" Visible="false" />
   </ItemGroup>
 </Project>
