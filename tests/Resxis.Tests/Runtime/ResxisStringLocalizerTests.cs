@@ -14,7 +14,7 @@ public sealed class FakeResources : IResxisResource
 
   private static ResxisResourceSet BuildSet()
   {
-    var neutral = new Dictionary<string, string> { ["HELLO"] = "Hello", ["GREET"] = "Hi {0}" }
+    var neutral = new Dictionary<string, string> { ["HELLO"] = "Hello", ["GREET"] = "Hi {0}", ["ONLY_NEUTRAL"] = "N" }
       .ToFrozenDictionary(StringComparer.Ordinal);
     var de = new Dictionary<string, string> { ["HELLO"] = "Hallo", ["GREET"] = "Hallo {0}" }
       .ToFrozenDictionary(StringComparer.Ordinal);
@@ -30,9 +30,19 @@ public class ResxisStringLocalizerTests
 
   private static void WithCulture(string name, Action body)
   {
-    var prev = CultureInfo.CurrentUICulture;
-    try { CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name); body(); }
-    finally { CultureInfo.CurrentUICulture = prev; }
+    var prevUI = CultureInfo.CurrentUICulture;
+    var prevFmt = CultureInfo.CurrentCulture;
+    try
+    {
+      CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name);
+      CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
+      body();
+    }
+    finally
+    {
+      CultureInfo.CurrentUICulture = prevUI;
+      CultureInfo.CurrentCulture = prevFmt;
+    }
   }
 
   [Fact]
@@ -68,5 +78,14 @@ public class ResxisStringLocalizerTests
     {
       var all = Localizer().GetAllStrings(includeParentCultures: true).ToList();
       all.Select(x => x.Name).Should().Contain(new[] { "HELLO", "GREET" });
+    });
+
+  [Fact]
+  public void GetAllStrings_ShouldExcludeNeutralOnlyKeys_WhenIncludeParentCulturesFalse() =>
+    WithCulture("de", () =>
+    {
+      var names = Localizer().GetAllStrings(includeParentCultures: false).Select(x => x.Name).ToList();
+      names.Should().Contain(new[] { "HELLO", "GREET" });
+      names.Should().NotContain("ONLY_NEUTRAL");
     });
 }

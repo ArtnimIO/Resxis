@@ -66,4 +66,11 @@ public class ResxisResourceSetTests
     all.Should().ContainSingle(kv => kv.Key == "HELLO");
     all.Should().NotContain(kv => kv.Key == "ONLY_NEUTRAL");
   }
+
+  [Fact]
+  public void Enumerate_ShouldReturnEmpty_WhenIncludeParentCulturesFalseAndCultureHasNoTable()
+  {
+    var all = Build().Enumerate(CultureInfo.GetCultureInfo("fr"), includeParentCultures: false);
+    all.Should().BeEmpty();
+  }
 }

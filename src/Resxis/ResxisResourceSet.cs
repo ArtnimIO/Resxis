@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace Resxis;
@@ -19,45 +20,44 @@ public sealed class ResxisResourceSet
     => _tablesByCulture = tablesByCulture;
 
   /// <summary>Resolves <paramref name="name"/> for <paramref name="culture"/> with parent fallback.</summary>
-  public bool TryGetString(string name, CultureInfo culture, out string? value)
+  public bool TryGetString(string name, CultureInfo culture, [NotNullWhen(true)] out string? value)
   {
-    foreach (var c in FallbackChain(culture))
+    var c = culture;
+    while (true)
     {
-      if (_tablesByCulture.TryGetValue(c, out var table) && table.TryGetValue(name, out value))
+      if (_tablesByCulture.TryGetValue(c.Name, out var table) && table.TryGetValue(name, out value))
         return true;
+      if (c.Equals(CultureInfo.InvariantCulture))
+        break;
+      c = c.Parent;
     }
 
     value = null;
     return false;
   }
 
-  /// <summary>Enumerates keys for <paramref name="culture"/>, optionally merging parent cultures (child wins).</summary>
+  /// <summary>
+  /// Enumerates keys for <paramref name="culture"/>. When <paramref name="includeParentCultures"/> is
+  /// true, parent cultures are merged with the child winning on conflicts; when false, only the exact
+  /// culture's own table is returned (empty if that culture has no registered table).
+  /// </summary>
   public IEnumerable<KeyValuePair<string, string>> Enumerate(CultureInfo culture, bool includeParentCultures)
   {
     var seen = new HashSet<string>(StringComparer.Ordinal);
 
-    foreach (var c in FallbackChain(culture))
+    var c = culture;
+    while (true)
     {
-      if (_tablesByCulture.TryGetValue(c, out var table))
+      if (_tablesByCulture.TryGetValue(c.Name, out var table))
       {
         foreach (var kv in table)
           if (seen.Add(kv.Key))
             yield return kv;
       }
 
-      if (!includeParentCultures)
+      if (!includeParentCultures || c.Equals(CultureInfo.InvariantCulture))
         yield break;
-    }
-  }
 
-  private static IEnumerable<string> FallbackChain(CultureInfo culture)
-  {
-    var c = culture;
-    while (true)
-    {
-      yield return c.Name; // CultureInfo.InvariantCulture.Name == "" -> the neutral table
-      if (c.Equals(CultureInfo.InvariantCulture))
-        yield break;
       c = c.Parent;
     }
   }

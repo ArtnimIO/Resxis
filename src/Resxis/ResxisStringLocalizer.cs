@@ -19,8 +19,9 @@ public sealed class ResxisStringLocalizer<T> : IStringLocalizer<T>
   {
     get
     {
-      var found = Set.TryGetString(name, CultureInfo.CurrentUICulture, out var value);
-      return new LocalizedString(name, found ? value! : name, resourceNotFound: !found);
+      if (Set.TryGetString(name, CultureInfo.CurrentUICulture, out var value))
+        return new LocalizedString(name, value, resourceNotFound: false);
+      return new LocalizedString(name, name, resourceNotFound: true);
     }
   }
 
@@ -29,9 +30,9 @@ public sealed class ResxisStringLocalizer<T> : IStringLocalizer<T>
   {
     get
     {
-      var found = Set.TryGetString(name, CultureInfo.CurrentUICulture, out var format);
-      var value = found ? string.Format(CultureInfo.CurrentCulture, format!, arguments) : name;
-      return new LocalizedString(name, value, resourceNotFound: !found);
+      if (Set.TryGetString(name, CultureInfo.CurrentUICulture, out var format))
+        return new LocalizedString(name, string.Format(CultureInfo.CurrentCulture, format, arguments), resourceNotFound: false);
+      return new LocalizedString(name, name, resourceNotFound: true);
     }
   }
 
